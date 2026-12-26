@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -87,9 +88,11 @@ export default function page() {
                         <p className="text-sm text-muted-foreground">
                             아직 계정이 없으신가요?
                         </p>
-                        <Button variant="outline" className="w-full">
-                            회원가입
-                        </Button>
+                        <Link href="/register">
+                            <Button variant="outline" className="w-full">
+                                회원가입
+                            </Button>
+                        </Link>
                     </div>
                 </CardContent>
             </Card>
