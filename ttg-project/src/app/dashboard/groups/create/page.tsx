@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { useAuthHydration } from '@/hooks/useAuthHydration';
 import { createGroup } from '@/services/groupService';
+import { IMAGE_ACCEPT, uploadImage, validateImage } from '@/services/fileService';
 import { Header } from '@/components/header/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -19,6 +20,7 @@ export default function CreateGroupPage() {
 
     const [groupName, setGroupName] = useState('');
     const [groupDescription, setGroupDescription] = useState('');
+    const [imageFile, setImageFile] = useState<File | null>(null);
     const [groupImagePath, setGroupImagePath] = useState('');
     const [message, setMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -31,16 +33,31 @@ export default function CreateGroupPage() {
 
     if (!hasHydrated || !userEmail) return null;
 
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] ?? null;
+        const error = file && validateImage(file);
+        if (error) e.target.value = '';
+        setImageFile(error ? null : file);
+        setGroupImagePath('');
+        setMessage(error ? '오류: ' + error : '');
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setMessage('');
 
         try {
+            // 그룹 생성만 실패해서 다시 시도할 때는 이미 올린 이미지를 그대로 쓴다
+            let imagePath = groupImagePath;
+            if (imageFile && !imagePath) {
+                imagePath = await uploadImage(imageFile);
+                setGroupImagePath(imagePath);
+            }
             await createGroup({
                 groupName,
                 groupDescription,
-                groupImagePath: groupImagePath || undefined,
+                groupImagePath: imagePath || undefined,
             });
             router.push('/dashboard');
         } catch (err) {
@@ -104,15 +121,15 @@ export default function CreateGroupPage() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="groupImagePath">그룹 이미지 URL</Label>
+                                <Label htmlFor="groupImage">그룹 이미지</Label>
                                 <Input
-                                    id="groupImagePath"
-                                    type="url"
-                                    placeholder="https://example.com/image.png (선택)"
-                                    value={groupImagePath}
-                                    onChange={(e) => setGroupImagePath(e.target.value)}
-                                    maxLength={500}
+                                    id="groupImage"
+                                    type="file"
+                                    accept={IMAGE_ACCEPT}
+                                    onChange={handleImageChange}
+                                    disabled={isLoading}
                                 />
+                                <p className="text-xs text-muted-foreground">JPG, PNG, WebP · 최대 5MB (선택)</p>
                             </div>
 
                             {message && (

@@ -39,6 +39,16 @@ export const api = {
     }).then((res) => handleResponse<T>(res));
   },
 
+  // 파일 업로드용. Content-Type 은 브라우저가 boundary 와 함께 직접 넣어야 해서 지정하지 않는다.
+  postForm<T>(path: string, form: FormData): Promise<T> {
+    const token = getToken();
+    return fetch(`${BASE_URL}${path}`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+    }).then((res) => handleResponse<T>(res));
+  },
+
   put<T>(path: string, body?: unknown, customHeaders?: HeadersInit): Promise<T> {
     return fetch(`${BASE_URL}${path}`, {
       method: 'PUT',
