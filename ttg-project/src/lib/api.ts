@@ -1,4 +1,5 @@
-const BASE_URL = 'http://localhost:20301/v1';
+// 빈 문자열이면 '/v1' 이 되어 같은 도메인으로 호출한다 (배포 환경: nginx 가 API로 넘겨준다).
+const BASE_URL = `${process.env.NEXT_PUBLIC_API_URL ?? ''}/v1`;
 
 function getToken(): string | null {
   if (typeof window === 'undefined') return null;

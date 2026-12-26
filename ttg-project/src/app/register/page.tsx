@@ -1,12 +1,15 @@
 'use client'
 
 import React, {useEffect, useState} from 'react'
+import { useRouter } from 'next/navigation'
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
 import {Label} from "@/components/ui/label";
 import {Input} from "@/components/ui/input"
 import {Button} from "@/components/ui/button"
+import { register } from '@/services/authService'
 
 export default function Page() {
+    const router = useRouter()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [confirm, setConfirm] = useState('')
@@ -43,17 +46,11 @@ export default function Page() {
         }
 
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/users`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
-            })
-
-            if (!res.ok) throw new Error('회원가입 실패')
-
+            await register({ name, userEmail: email, password })
             setMessage('✅ 회원가입 성공!')
+            router.push('/login')
         } catch (err) {
-            setMessage('에러: ' + (err as Error).message)
+            setMessage('❌ ' + (err as Error).message)
         }
 
 
@@ -121,6 +118,10 @@ export default function Page() {
                         <Button type="submit" className="w-full">
                             회원가입
                         </Button>
+
+                        {message && (
+                            <p className="text-sm text-center">{message}</p>
+                        )}
                     </CardContent>
                 </Card>
             </form>
