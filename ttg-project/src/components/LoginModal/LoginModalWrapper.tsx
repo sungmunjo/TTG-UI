@@ -2,25 +2,17 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import ModalDialog from '@/components/LoginModal/LoginModalComponents/LoginModal'
+import LoginModal from '@/components/LoginModal/LoginModalComponents/LoginModal'
 
-export default function ClientWrapper() {
+export default function LoginModalButton({ className }: { className?: string }) {
     const [open, setOpen] = useState(false)
 
     return (
-        <div>
-            <button
-                onClick={() => setOpen(!open)}
-                className="rounded-md bg-primary px-4 py-2 text-white"
-            >
-                모달 열기
-            </button>
-            {open && (
-                <ModalDialog
-                    open={open}
-                    onClose={() => setOpen(false)}
-                />
-            )}
-        </div>
+        <>
+            <Button variant="outline" size="lg" className={className} onClick={() => setOpen(true)}>
+                로그인
+            </Button>
+            <LoginModal open={open} onOpenChange={setOpen} />
+        </>
     )
 }

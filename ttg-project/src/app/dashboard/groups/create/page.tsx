@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSWRConfig } from 'swr';
 import { useAuthStore } from '@/store/authStore';
 import { useAuthHydration } from '@/hooks/useAuthHydration';
 import { createGroup } from '@/services/groupService';
@@ -11,10 +12,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Users, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 
 export default function CreateGroupPage() {
     const router = useRouter();
+    const { mutate } = useSWRConfig();
     const userEmail = useAuthStore((state) => state.userEmail);
     const hasHydrated = useAuthHydration();
 
@@ -74,6 +76,8 @@ export default function CreateGroupPage() {
                 groupDescription,
                 groupImagePath: imagePath || undefined,
             });
+            // 대시보드가 새 그룹이 들어간 목록을 다시 받게 한다
+            mutate((key) => Array.isArray(key) && key[0] === '/group/my');
             router.push('/dashboard');
         } catch (err) {
             setMessage('오류: ' + (err as Error).message);
@@ -85,10 +89,10 @@ export default function CreateGroupPage() {
     return (
         <div className="min-h-screen bg-background">
             <Header />
-            <main className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
                 <Button
                     variant="ghost"
-                    className="mb-6 gap-2"
+                    className="mb-4 -ml-4"
                     onClick={() => router.push('/dashboard')}
                 >
                     <ArrowLeft className="h-4 w-4" />
@@ -97,12 +101,9 @@ export default function CreateGroupPage() {
 
                 <Card>
                     <CardHeader className="space-y-1">
-                        <div className="flex items-center gap-3">
-                            <Users className="h-6 w-6 text-primary" />
-                            <CardTitle className="text-2xl">그룹 만들기</CardTitle>
-                        </div>
+                        <CardTitle className="text-2xl font-extrabold tracking-tight">그룹 만들기</CardTitle>
                         <CardDescription>
-                            새 그룹을 만들고 팀원을 초대하세요.
+                            그룹을 알아보기 쉬운 이름과 사진을 정해 주세요.
                         </CardDescription>
                     </CardHeader>
 
@@ -130,7 +131,7 @@ export default function CreateGroupPage() {
                                     onChange={(e) => setGroupDescription(e.target.value)}
                                     maxLength={500}
                                     rows={4}
-                                    className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"
+                                    className="flex w-full resize-none rounded-lg border border-input bg-background px-3.5 py-2.5 text-base outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
                                 />
                                 <p className="text-xs text-muted-foreground text-right">{groupDescription.length}/500</p>
                             </div>

@@ -1,149 +1,108 @@
-
 'use client'
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Header } from '@/components/header/Header';
-import { Video, Users, Shield, Zap, Globe, HeadphonesIcon } from 'lucide-react';
-import Link from "next/link";
-import ModalDialog from '@/components/LoginModal/LoginModalWrapper'
-import UserGreeting from '@/components/auth/UserGreeting'
+import { BubbleScene } from '@/components/brand/BubbleScene';
+import LoginModalButton from '@/components/LoginModal/LoginModalWrapper';
+import { CalendarDays, FileText, Video } from 'lucide-react';
 
+const steps = [
+    { title: '가입하기', description: '이름과 이메일만 있으면 됩니다.' },
+    { title: '그룹 만들기', description: '이름과 설명을 적고 대표 사진을 올리세요.' },
+    { title: '한곳에서 보기', description: '내가 속한 그룹을 대시보드에서 확인하세요.' },
+];
+
+const upcoming = [
+    { icon: Video, title: '화상회의', description: '그룹 멤버와 바로 얼굴을 보며 이야기합니다.' },
+    { icon: CalendarDays, title: '회의 예약', description: '그룹별로 회의 일정을 잡고 확인합니다.' },
+    { icon: FileText, title: '회의록', description: '나눈 이야기를 기록하고 다시 찾아봅니다.' },
+];
 
 export default function MainPage() {
-  const router = useRouter();
-  const userEmail = useAuthStore((state) => state.userEmail);
+    const router = useRouter();
+    const userEmail = useAuthStore((state) => state.userEmail);
 
-  useEffect(() => {
-    if (userEmail) {
-      router.replace('/dashboard');
-    }
-  }, [userEmail, router]);
+    useEffect(() => {
+        if (userEmail) {
+            router.replace('/dashboard');
+        }
+    }, [userEmail, router]);
 
-  const features = [
-    {
-      icon: Video,
-      title: '고화질 화상회의',
-      description: '4K 화질과 crystal clear 음성으로 실제처럼 생생한 회의 경험을 제공합니다.'
-    },
-    {
-      icon: Users,
-      title: '무제한 참가자',
-      description: '소규모 팀 미팅부터 대규모 웨비나까지, 참가자 수 제한 없이 진행하세요.'
-    },
-    {
-      icon: Shield,
-      title: '엔터프라이즈 보안',
-      description: '종단간 암호화와 고급 보안 기능으로 안전한 회의 환경을 보장합니다.'
-    },
-    {
-      icon: Zap,
-      title: '실시간 협업',
-      description: '화면 공유, 화이트보드, 실시간 채팅으로 효율적인 협업이 가능합니다.'
-    },
-    {
-      icon: Globe,
-      title: '가상 환경',
-      description: '다양한 가상 배경과 3D 회의실에서 몰입감 있는 회의를 경험하세요.'
-    },
-    {
-      icon: HeadphonesIcon,
-      title: '24/7 지원',
-      description: '언제든지 필요할 때 전문 지원팀이 도움을 드립니다.'
-    }
-  ];
+    return (
+        <div className="min-h-screen bg-background">
+            <Header />
+            <main>
+                <section className="overflow-hidden bg-primary text-primary-foreground">
+                    <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 md:py-20">
+                        <div>
+                            <h1 className="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl sm:leading-tight">
+                                같이 이야기할 사람들을 한곳에 모으세요
+                            </h1>
+                            <p className="mt-5 max-w-md text-lg text-white/90">
+                                팀, 스터디, 동호회까지. TalkTogether에서 그룹을 만들고 함께할 공간을 준비하세요.
+                            </p>
+                            <div className="mt-8 flex flex-wrap gap-3">
+                                <Button asChild size="lg" className="bg-sun text-foreground hover:bg-[#ffd76b]">
+                                    <Link href="/register">무료로 시작하기</Link>
+                                </Button>
+                                <LoginModalButton className="border-white/60 bg-transparent text-white hover:bg-white hover:text-primary" />
+                            </div>
+                        </div>
+                        <BubbleScene className="mx-auto w-full max-w-lg" />
+                    </div>
+                </section>
 
-  return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      {/* Hero Section */}
-      <section className="relative py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center">
-            <div className="mb-4">
-              <UserGreeting />
-            </div>
-            <h1 className="text-4xl sm:text-6xl mb-6 text-foreground">
-              미래의 회의를 <br/>
-              <span className="text-primary">지금 경험하세요</span>
-            </h1>
-            <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
-              VirtuMeet와 함께 어디서나 생생한 가상환경에서 팀과 연결하고,
-              협업하고, 성과를 창출하세요. 차세대 화상회의 플랫폼입니다.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="text-lg px-8 py-3">
-                무료로 시작하기
-              </Button>
-              <ModalDialog/>
-              <Link href="/login">
-                <Button variant="outline" size="lg" className="text-lg px-8 py-3">
-                  로그인하기
-                </Button>
-              </Link>
-            </div>
-          </div>
+                <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
+                    <h2 className="text-3xl font-extrabold tracking-tight">세 단계면 그룹이 생깁니다</h2>
+                    <ol className="mt-10 grid gap-8 md:grid-cols-3">
+                        {steps.map((step, i) => (
+                            <li key={step.title} className="flex gap-4 md:block">
+                                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sun text-lg font-extrabold">
+                                    {i + 1}
+                                </span>
+                                <div className="md:mt-5">
+                                    <h3 className="text-xl font-bold">{step.title}</h3>
+                                    <p className="mt-1.5 text-muted-foreground">{step.description}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
 
-          {/* Hero Image */}
-          <div className="mt-16 relative">
-            <div className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-8">
-            </div>
-          </div>
+                <section className="bg-muted">
+                    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[2fr_3fr] md:py-24">
+                        <div>
+                            <h2 className="text-3xl font-extrabold tracking-tight">곧 만날 수 있어요</h2>
+                            <p className="mt-3 text-muted-foreground">그룹에서 바로 회의하고 기록하는 기능을 준비하고 있습니다.</p>
+                        </div>
+                        <ul className="divide-y border-y">
+                            {upcoming.map(({ icon: Icon, title, description }) => (
+                                <li key={title} className="flex items-start gap-4 py-5">
+                                    <Icon className="mt-0.5 size-6 shrink-0 text-primary" />
+                                    <div>
+                                        <h3 className="font-bold">{title}</h3>
+                                        <p className="mt-1 text-muted-foreground">{description}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+
+                <section className="bg-sun">
+                    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6">
+                        <h2 className="text-3xl font-extrabold tracking-tight">첫 그룹을 만들어 볼까요?</h2>
+                        <Button asChild size="lg">
+                            <Link href="/register">무료로 시작하기</Link>
+                        </Button>
+                    </div>
+                </section>
+            </main>
+            <footer className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground sm:px-6">TalkTogether</footer>
         </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-20 bg-muted/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl mb-4 text-foreground">
-              왜 VirtuMeet을 선택해야 할까요?
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              최신 기술과 직관적인 인터페이스로 회의의 새로운 경험을 제공합니다.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-                <Card key={index} className="relative overflow-hidden">
-                  <CardHeader>
-                    <feature.icon className="h-12 w-12 text-primary mb-4"/>
-                    <CardTitle>{feature.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-base">
-                      {feature.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20">
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl sm:text-4xl mb-6 text-foreground">
-            지금 바로 시작해보세요
-          </h2>
-          <p className="text-xl text-muted-foreground mb-8">
-            5분 만에 설정을 완료하고 팀과 함께 혁신적인 회의 경험을 시작하세요.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="text-lg px-8 py-3">
-              무료 체험 시작
-            </Button>
-            <Button variant="outline" size="lg" className="text-lg px-8 py-3">
-              데모 예약하기
-            </Button>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+    );
 }
