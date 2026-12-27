@@ -1,4 +1,4 @@
-import { api, setToken } from '@/lib/api';
+import { api, setTokens } from '@/lib/api';
 
 interface LoginRequest {
   userEmail: string;
@@ -7,6 +7,7 @@ interface LoginRequest {
 
 interface LoginResponse {
   accessToken: string;
+  refreshToken: string;
 }
 
 interface RegisterRequest {
@@ -30,6 +31,6 @@ export async function register(data: RegisterRequest): Promise<RegisterResponse>
 
 export async function login(data: LoginRequest): Promise<LoginResponse> {
   const res = await api.post<LoginResponse>('/auth/login', data);
-  setToken(res.accessToken);
+  setTokens(res);
   return res;
 }

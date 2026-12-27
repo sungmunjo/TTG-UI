@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { clearToken } from '@/lib/api'
+import { clearTokens } from '@/lib/api'
 
 interface AuthState {
     userEmail: string | null
@@ -17,7 +17,7 @@ export const useAuthStore = create<AuthState>()(
             _hasHydrated: false,
             setUser: (email) => set({ userEmail: email }),
             logout: () => {
-                clearToken()
+                clearTokens()
                 set({ userEmail: null })
             },
             setHasHydrated: (value) => set({ _hasHydrated: value }),
