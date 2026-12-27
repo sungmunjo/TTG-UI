@@ -15,7 +15,19 @@ function buildHeaders(customHeaders?: HeadersInit): HeadersInit {
   };
 }
 
+// 토큰이 만료됐거나 무효라서 401 을 받았을 때 로그인 정보를 지우고 로그인 화면으로 보낸다.
+function redirectToLogin(): void {
+  clearToken();
+  localStorage.removeItem('auth-storage'); // authStore 가 저장한 로그인 상태
+  window.location.assign('/login?expired=1');
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
+  // /auth 의 401 은 비밀번호 오류 같은 로그인 실패이므로 서버 메시지를 그대로 보여준다
+  if (res.status === 401 && !new URL(res.url).pathname.startsWith('/v1/auth/')) {
+    redirectToLogin();
+    throw new Error('로그인이 만료되었습니다. 다시 로그인해 주세요.');
+  }
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message ?? `HTTP ${res.status}`);

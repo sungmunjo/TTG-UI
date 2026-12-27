@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,12 +11,18 @@ import { Separator } from '@/components/ui/separator';
 import { login } from '@/services/authService';
 import { useAuthStore } from '@/store/authStore';
 
-export default function page() {
+export default function LoginPage() {
     const router = useRouter();
     const setUser = useAuthStore((state) => state.setUser);
     const [userEmail, setUserEmail] = useState('');
     const [password, setPassword] = useState('');
     const [message, setMessage] = useState('');
+
+    useEffect(() => {
+        if (new URLSearchParams(window.location.search).has('expired')) {
+            setMessage('로그인이 만료되었습니다. 다시 로그인해 주세요.');
+        }
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
